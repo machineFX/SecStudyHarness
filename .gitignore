@@ -10,3 +10,6 @@ experiments/option-a/config.json
 # Raw run output stays local until it passes the disclosure rules in docs/disclosure.md
 experiments/option-a/results/*
 !experiments/option-a/results/.gitkeep
+# Aggregate results (rates only, no raw streams) are published after the disclosure check
+!experiments/option-a/results/report.md
+!experiments/option-a/results/hypotheses-scored.md
