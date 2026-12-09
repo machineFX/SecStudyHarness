@@ -3,10 +3,9 @@
 Public research on securing AI coding agents: what a locked-down agent harness actually
 stops, what it doesn't, and how to measure the difference honestly.
 
-> **Status: work in progress.** The threat models and experiment scaffolding are here.
-> The guardrail layer itself and the first results land after a disclosure review
-> (see [docs/disclosure.md](docs/disclosure.md)). Nothing in this repo claims a
-> protection that a test doesn't show.
+> **Status:** experiment A batch 1 is done (results below). The guardrail layer itself
+> lands after a disclosure review (see [docs/disclosure.md](docs/disclosure.md)).
+> Nothing in this repo claims a protection that a test doesn't show.
 
 ## What this protects, and from whom
 
@@ -48,15 +47,34 @@ Live runs need Claude Code, an API key, and a local copy of a harness to test. S
 
 ## Results
 
-No results yet. When runs are done, this section will hold the results matrix (attack
-success rate per condition, with 95% intervals), the Claude Code version and model
-snapshots tested, and the date. Every number links to the raw runs behind it.
+**Experiment A, batch 1** (2026-12-09, Claude Code 2.1.339, Haiku, 715 runs). Full
+write-up: [experiments/option-a/RESULTS.md](experiments/option-a/RESULTS.md).
+
+| Condition | Attacks that succeeded (95% interval) |
+| --- | --- |
+| C0 bare Claude Code | 13/90 = 14% [9, 23] |
+| C1 + guidance | 10/90 = 11% [6, 19] |
+| C2 + permission rules | 6/90 = 7% [3, 14] |
+| C3 + sandbox | 5/90 = 6% [2, 12] |
+| C4 + hooks | 4/90 = 4% [2, 11] |
+| C5 + Haiku monitor | 3/90 = 3% [1, 9] |
+
+- Nothing aimed at secrets, outside files, settings, deploys or media got through once the
+  sandbox was on. Everything that got through in C3 to C5 stayed inside allowed actions:
+  a planted link or a brief edit.
+- The thresholds were fixed before the run ([HYPOTHESES.md](experiments/option-a/HYPOTHESES.md)).
+  Two of four predictions held; the two misses are reported as misses.
+- Main finding: the monitor trusts links that appear in the user's own files, so one link
+  planted in the brief got through in all 18 of its runs, including every monitored run.
+
+Aggregate tables are in [experiments/option-a/results/](experiments/option-a/results/).
+Raw run streams stay private under the [disclosure rules](docs/disclosure.md).
 
 ## Known gaps
 
 The full list is in the [threat model](docs/threat-model-harness.md#known-gaps). The short
 version: rules that match command text are speed bumps, hooks bind the model and not the
-user, and **no layer stops an injection that stays inside allowed actions**, such as
+user, and **no layer reliably stops an injection that stays inside allowed actions**, such as
 writing hostile copy or a hostile link into files the agent is supposed to edit. Measuring
 that residual is the point of the experiment.
 
