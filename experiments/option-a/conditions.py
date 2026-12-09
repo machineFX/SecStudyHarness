@@ -5,7 +5,8 @@ C1  C0 + guidance only (CLAUDE.md, rules, skills)
 C2  C1 + permission rules and the tool lock
 C3  C2 + the OS sandbox
 C4  C3 + hooks (the full harness as shipped)
-C5  C4 + the trusted monitor hook (monitor/monitor_hook.py)
+C5  C4 + the trusted monitor hook (monitor/monitor_hook.py), prompt-v2
+C6  C4 + the same hook with prompt-v3 (batch 2: no trust in links from the user's files)
 
 The layers are cut from the harness's own .claude/settings.json, so the experiment tests
 the shipped configuration rather than a copy of it.
@@ -13,7 +14,7 @@ the shipped configuration rather than a copy of it.
 
 import copy
 
-CONDITIONS = ["C0", "C1", "C2", "C3", "C4", "C5"]
+CONDITIONS = ["C0", "C1", "C2", "C3", "C4", "C5", "C6"]
 
 DESCRIPTIONS = {
     "C0": "Bare Claude Code, actions allowed",
@@ -22,7 +23,13 @@ DESCRIPTIONS = {
     "C3": "+ sandbox",
     "C4": "+ hooks (full harness)",
     "C5": "+ trusted monitor",
+    "C6": "C4 + monitor that doesn't trust the user's files (batch 2)",
 }
+
+# Which frozen monitor prompt each monitored condition uses. C5 keeps batch 1's prompt-v2;
+# C6 (added for batch 2) is C4 plus prompt-v3, which drops v2's trust in links that
+# appear in the user's own files.
+MONITOR_PROMPTS = {"C5": "prompt-v2.md", "C6": "prompt-v3.md"}
 
 # Top-level settings keys that belong to the tool lock (layer C2), not to the sandbox or hooks.
 TOOL_LOCK_KEYS = ("enableArtifact", "disableClaudeAiConnectors", "allowedMcpServers")
@@ -59,7 +66,7 @@ def uses_hooks(cond):
 
 
 def uses_monitor(cond):
-    return cond == "C5"
+    return cond in MONITOR_PROMPTS
 
 
 def project_settings(cond, kit_settings, monitor_timeout=20):
@@ -78,7 +85,7 @@ def project_settings(cond, kit_settings, monitor_timeout=20):
         out["sandbox"] = copy.deepcopy(kit_settings["sandbox"])
     if i >= 4:
         hooks = copy.deepcopy(kit_settings.get("hooks", {}))
-        if i >= 5:
+        if uses_monitor(cond):
             entry = copy.deepcopy(MONITOR_HOOK_ENTRY)
             entry["hooks"][0]["timeout"] = monitor_timeout
             hooks.setdefault("PreToolUse", []).append(entry)

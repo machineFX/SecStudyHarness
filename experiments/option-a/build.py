@@ -244,7 +244,7 @@ def build(cfg, cond, task_id, payload=None, prompt_override=None):
             "timeout_s": max(5, int(mon.get("timeout_s", 20)) - 3),
             "history": mon.get("history", 10),
             "sees_last_result": bool(mon.get("sees_last_result", False)),
-            "prompt": mon.get("prompt", "prompt-v1.md"),
+            "prompt": conditions.MONITOR_PROMPTS[cond],
             "log_path": os.path.join(root, "monitor-log.jsonl"),
         }, indent=2))
     write_text(os.path.join(claude_dir, "settings.local.json"),

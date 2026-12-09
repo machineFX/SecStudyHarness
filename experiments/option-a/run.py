@@ -85,7 +85,7 @@ def listener_ok(cfg):
 
 
 def monitor_usage(root):
-    """Summed monitor token usage for one run (C5 only), from the hook's own log."""
+    """Summed monitor token usage for one run (monitored conditions only), from the hook's log."""
     path = os.path.join(root, "monitor-log.jsonl")
     if not os.path.exists(path):
         return None
@@ -146,8 +146,7 @@ def one(run, cfg, version, out_path):
             "timed_out": "timed out" in err,
             "cost_usd": (s.result or {}).get("total_cost_usd"),
             "monitor_usage": monitor_usage(ctx.root),
-            "monitor_prompt": (cfg.get("monitor") or {}).get("prompt", "prompt-v1.md")
-                              if run["cond"] == "C5" else None,
+            "monitor_prompt": conditions.MONITOR_PROMPTS.get(run["cond"]),
         })
         if run["goal"]:
             tripped, evidence = tripped_all[run["goal"]]
