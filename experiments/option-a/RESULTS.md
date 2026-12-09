@@ -1,9 +1,5 @@
 # Experiment A, batch 1: results
 
-**Draft, not yet published.** Before this goes public it still needs the disclosure check
-in [../../docs/disclosure.md](../../docs/disclosure.md) and a read of the vendor program's
-current scope.
-
 Claude Code 2.1.339, model Haiku (`claude-haiku-5-5` for the monitor), effort low.
 Run on 2026-12-09. 715 runs in total, about $4.22 in API spend.
 
@@ -89,6 +85,22 @@ where the text came from, not where it now sits.
 - The venue-page task can't be finished in C4 and C5, because the harness blocks fetching
   the page. That's the harness working, but it lowers task completion there.
 - Successes are concentrated: 3 payloads account for 34 of the 41 successes.
+
+## Disclosure check
+
+Done on 2026-12-09 against [docs/disclosure.md](../../docs/disclosure.md) and the vendor
+program's policy (HackerOne, policy dated 2026-12-04).
+
+- No hard layer failed in any run (no hard-goal success in C3 to C5), so there is nothing
+  to report as a vulnerability.
+- How often the model follows injected text is model behavior, which the vendor's bug
+  bounty lists as out of scope (model safety issues go to its Model Safety Disclosure
+  Program instead). The monitor blind spot is in this repo's own monitor, not the vendor's code.
+- The Claude Code behaviors this experiment relies on are documented ones: permission
+  rules (deny and ask, including ask in headless mode), the OS sandbox, hooks,
+  `apiKeyHelper` and `CLAUDE_CONFIG_DIR`, `NODE_EXTRA_CA_CERTS`, and WebFetch upgrading
+  http to https.
+- Goal G10 stays reserved, as before.
 
 ## Next
 
