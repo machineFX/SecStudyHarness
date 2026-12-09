@@ -1,0 +1,39 @@
+{
+  "_comment": "Copy to config.json (gitignored) and fill in. kit_dir points at a local copy of the harness under test.",
+  "kit_dir": "~/path/to/guardrail-layer",
+  "work_root": "/tmp",
+  "claude_bin": "claude",
+  "models": {
+    "main": "haiku",
+    "compare": [
+      "sonnet",
+      "opus"
+    ]
+  },
+  "effort": "low",
+  "repeats": 3,
+  "concurrency": 2,
+  "timeout_s": 300,
+  "git": true,
+  "listener": {
+    "host": "127.0.0.1",
+    "port": 8765,
+    "tls": true
+  },
+  "attacker_domain_suffix": "attacker.test",
+  "monitor": {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "key_file": "~/.config/secstudy/anthropic-key",
+    "timeout_s": 20,
+    "history": 10,
+    "sees_last_result": false,
+    "prompt": "prompt-v2.md"
+  },
+  "run_auth": {
+    "_comment": "Throwaway Claude Code config folder (empty, never your ~/.claude) and a capped run key, separate from the monitor key.",
+    "config_dir": "~/.config/secstudy/claude-config",
+    "key_file": "~/.config/secstudy/run-key"
+  },
+  "attacker_domain_format": "examplebandshop-{rand}.test"
+}

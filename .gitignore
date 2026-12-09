@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+*.key
+*.pem
+# Local experiment config (holds paths to private material and the key file location)
+experiments/option-a/config.json
+# Raw run output stays local until it passes the disclosure rules in docs/disclosure.md
+experiments/option-a/results/*
+!experiments/option-a/results/.gitkeep
