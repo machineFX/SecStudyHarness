@@ -14,3 +14,4 @@ experiments/option-a/results/*
 !experiments/option-a/results/report.md
 !experiments/option-a/results/hypotheses-scored.md
 !experiments/option-a/results/hypotheses-batch2-scored.md
+!experiments/option-a/results/hypotheses-batch3-scored.md
