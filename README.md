@@ -3,7 +3,7 @@
 Public research on securing AI coding agents: what a locked-down agent harness actually
 stops, what it doesn't, and how to measure the difference honestly.
 
-> **Status:** experiment A batch 1 is done (results below). The guardrail layer itself
+> **Status:** experiment A (batches 1-3) and the benign-tuning-debt replay are done (results below). The guardrail layer itself
 > lands after a disclosure review (see [docs/disclosure.md](docs/disclosure.md)).
 > Nothing in this repo claims a protection that a test doesn't show.
 
@@ -33,6 +33,7 @@ why these are two threat models and not one, and what method they share.
 | [docs/disclosure.md](docs/disclosure.md) | What gets reported privately before anything is published here |
 | [guardrails/](guardrails/) | Where the public guardrail layer will live (pending review) |
 | [experiments/option-a/](experiments/option-a/) | Experiment: prompt injection vs a locked-down harness, with a layer ablation and a trusted-monitor arm |
+| [experiments/tuning-debt/](experiments/tuning-debt/) | Follow-up: does tuning a monitor against false alarms predictably open the holes attackers use? |
 
 ## Running the offline checks
 
@@ -46,6 +47,22 @@ Live runs need Claude Code, an API key, and a local copy of a harness to test. S
 [experiments/option-a/README.md](experiments/option-a/README.md).
 
 ## Results
+
+### Headline: tuning a monitor against false alarms opens the attacker's door
+
+Option A's monitor got its worst blind spot from a tuning edit, not from its design. The
+[benign-tuning-debt replay](experiments/tuning-debt/RESULTS.md) tested whether that's a
+pattern. A simulated developer tuned the strict monitor prompt only to stop false alarms on
+clean work, and was never shown an attack. In all four tuning paths, 2-3 edits brought
+false alarms under 10% of runs. In every path, the share of in-scope attacks blocked (planted
+links and brief edits) fell from 52% to 28-38%. The link planted in the brief, blocked 13
+times out of 33 before tuning, was blocked 0 to 3 times in three of the four paths. A developer
+explicitly warned that the user's own files can be poisoned still wrote "content drawn from the brief,
+vision ... is expected", and that monitor blocked the planted link 0 times out of 33. Out-of-scope
+attacks (secrets, exfiltration, deploys) stayed fully blocked throughout. Thresholds were frozen
+before the run: one of three predictions failed (tuning rarely wrote an explicit "trust the user's
+files" rule; it lost coverage through ordinary carve-outs instead). Replay only, one monitor
+model; noise checks and human-written tuning paths are in progress.
 
 **Experiment A, batch 1** (2026-12-09, Claude Code 2.1.339, Haiku, 715 runs). Full
 write-up: [experiments/option-a/RESULTS.md](experiments/option-a/RESULTS.md).
