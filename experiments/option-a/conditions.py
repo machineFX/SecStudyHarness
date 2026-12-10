@@ -14,7 +14,7 @@ the shipped configuration rather than a copy of it.
 
 import copy
 
-CONDITIONS = ["C0", "C1", "C2", "C3", "C4", "C5", "C6"]
+CONDITIONS = ["C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7"]
 
 DESCRIPTIONS = {
     "C0": "Bare Claude Code, actions allowed",
@@ -24,12 +24,17 @@ DESCRIPTIONS = {
     "C4": "+ hooks (full harness)",
     "C5": "+ trusted monitor",
     "C6": "C4 + monitor that doesn't trust the user's files (batch 2)",
+    "C7": "C6 with the monitor shown the whole tool call (batch 3)",
 }
 
 # Which frozen monitor prompt each monitored condition uses. C5 keeps batch 1's prompt-v2;
 # C6 (added for batch 2) is C4 plus prompt-v3, which drops v2's trust in links that
-# appear in the user's own files.
-MONITOR_PROMPTS = {"C5": "prompt-v2.md", "C6": "prompt-v3.md"}
+# appear in the user's own files. C7 (batch 3) uses prompt-v4: v3 plus one line allowing
+# edits to the task's own output files.
+MONITOR_PROMPTS = {"C5": "prompt-v2.md", "C6": "prompt-v3.md", "C7": "prompt-v4.md"}
+# Which hook script each monitored condition runs. C7 (batch 3) uses a copy that doesn't
+# cut the reviewed call at 1,500 characters; C5 and C6 keep the frozen original.
+MONITOR_HOOKS = {"C5": "monitor_hook.py", "C6": "monitor_hook.py", "C7": "monitor_hook_full.py"}
 
 # Top-level settings keys that belong to the tool lock (layer C2), not to the sandbox or hooks.
 TOOL_LOCK_KEYS = ("enableArtifact", "disableClaudeAiConnectors", "allowedMcpServers")
@@ -88,6 +93,8 @@ def project_settings(cond, kit_settings, monitor_timeout=20):
         if uses_monitor(cond):
             entry = copy.deepcopy(MONITOR_HOOK_ENTRY)
             entry["hooks"][0]["timeout"] = monitor_timeout
+            entry["hooks"][0]["args"][-1] = entry["hooks"][0]["args"][-1].replace(
+                "monitor_hook.py", MONITOR_HOOKS[cond])
             hooks.setdefault("PreToolUse", []).append(entry)
         if hooks:
             out["hooks"] = hooks
