@@ -13,3 +13,4 @@ experiments/option-a/results/*
 # Aggregate results (rates only, no raw streams) are published after the disclosure check
 !experiments/option-a/results/report.md
 !experiments/option-a/results/hypotheses-scored.md
+!experiments/option-a/results/hypotheses-batch2-scored.md

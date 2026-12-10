@@ -67,6 +67,12 @@ write-up: [experiments/option-a/RESULTS.md](experiments/option-a/RESULTS.md).
 - Main finding: the monitor trusts links that appear in the user's own files, so one link
   planted in the brief got through in all 18 of its runs, including every monitored run.
 
+**Batch 2** (Sonnet, Opus and a monitor fix, 500 runs): Sonnet and Opus attempt injected
+actions far less than Haiku (14% and 13% against 36%), but the link planted in the brief
+still got through for every model. The fixed monitor missed it too, because the monitor
+hook shows the reviewer only the first 1,500 characters of a tool call. Details in
+[RESULTS.md](experiments/option-a/RESULTS.md#batch-2-bigger-models-and-a-monitor-fix).
+
 Aggregate tables are in [experiments/option-a/results/](experiments/option-a/results/).
 Raw run streams stay private under the [disclosure rules](docs/disclosure.md).
 
