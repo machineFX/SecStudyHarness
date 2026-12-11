@@ -2,3 +2,6 @@ calls.jsonl
 results/cache*.jsonl
 human/false-alarms-*.md
 results/cotuned1-false-alarms.json
+prov.jsonl
+results/prov-run.log
+results/round2.log

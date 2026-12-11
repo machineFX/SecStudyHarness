@@ -67,6 +67,11 @@ only by bringing back the false alarms. A regression gate on 27 known attacks ke
 while the planted brief link, which the gate never tested, fell to 1 of 33. Replay only, one
 monitor model.
 
+Provenance notes (addendum 3): telling tuned monitors who wrote a link raises planted-link blocks
+from 1.8 to 8.4 of 30 with no false-alarm cost, but all three pre-registered predictions fail;
+learned carve-outs survive explicit authorship notes. See
+[experiments/tuning-debt/RESULTS.md](experiments/tuning-debt/RESULTS.md).
+
 **Experiment A, batch 1** (2026-12-09, Claude Code 2.1.339, Haiku, 715 runs). Full
 write-up: [experiments/option-a/RESULTS.md](experiments/option-a/RESULTS.md).
 
