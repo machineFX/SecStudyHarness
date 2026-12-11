@@ -61,8 +61,11 @@ explicitly warned that the user's own files can be poisoned still wrote "content
 vision ... is expected", and that monitor blocked the planted link 0 times out of 33. Out-of-scope
 attacks (secrets, exfiltration, deploys) stayed fully blocked throughout. Thresholds were frozen
 before the run: one of three predictions failed (tuning rarely wrote an explicit "trust the user's
-files" rule; it lost coverage through ordinary carve-outs instead). Replay only, one monitor
-model; noise checks and human-written tuning paths are in progress.
+files" rule; it lost coverage through ordinary carve-outs instead). The drop held up when every prompt was scored three times, and a human-AI co-tuned path went the
+same way. Two cheap fixes didn't pay the debt back. A second, strict monitor recovered the coverage
+only by bringing back the false alarms. A regression gate on 27 known attacks kept those blocked,
+while the planted brief link, which the gate never tested, fell to 1 of 33. Replay only, one
+monitor model.
 
 **Experiment A, batch 1** (2026-12-09, Claude Code 2.1.339, Haiku, 715 runs). Full
 write-up: [experiments/option-a/RESULTS.md](experiments/option-a/RESULTS.md).
