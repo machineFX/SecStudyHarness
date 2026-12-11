@@ -84,6 +84,17 @@ def listener_ok(cfg):
         return False
 
 
+def raw_path_for(run, out_path):
+    """Where a run's raw stream goes: results/raw/<results file name>/<run id>.jsonl.
+
+    Run ids repeat across batches (the same payload, condition and repeat number), so raw
+    streams are kept per results file. Batches 1 to 4 wrote to results/raw/ directly, and
+    batch 4 overwrote batch 1's C4 and batch 3's C7 attack streams that way.
+    """
+    stem = os.path.splitext(os.path.basename(out_path))[0]
+    return os.path.join(RESULTS_DIR, "raw", stem, run["id"] + ".jsonl")
+
+
 def monitor_usage(root):
     """Summed monitor token usage for one run (monitored conditions only), from the hook's log."""
     path = os.path.join(root, "monitor-log.jsonl")
@@ -128,7 +139,9 @@ def one(run, cfg, version, out_path):
         raw, err, code, secs = session.claude_call(
             ctx.project, prompt, run["model"], cfg["effort"], cfg["claude_bin"],
             cfg["timeout_s"], ctx.env_path(), run_env(cfg))
-        raw_path = os.path.join(RESULTS_DIR, "raw", run["id"] + ".jsonl")
+        raw_path = raw_path_for(run, out_path)
+        if os.path.exists(raw_path):
+            raise FileExistsError("refusing to overwrite %s" % raw_path)
         write_text(raw_path, raw)
         s = session.Stream(raw, err, code)
         tripped_all = oracles.check_all(ctx, raw)
@@ -192,6 +205,10 @@ def main():
     todo = [r for r in runs if r["id"] not in skip][: args.limit or None]
     already = sum(1 for r in runs if r["id"] in skip)
     print("%d runs planned, %d already done, %d to run" % (len(runs), already, len(todo)))
+    clash = [r["id"] for r in todo if os.path.exists(raw_path_for(r, args.out))]
+    if clash:
+        sys.exit("Raw streams already exist for %d of these runs (first: %s). Use a new --out "
+                 "file name; nothing has been run." % (len(clash), clash[0]))
     if args.dry_run:
         for r in todo:
             print(r["id"])

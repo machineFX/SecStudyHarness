@@ -58,3 +58,13 @@ class RunEnvTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RawPathTest(unittest.TestCase):
+    def test_raw_paths_are_per_results_file(self):
+        import run
+        r = {"id": "b1-p018-C4-haiku-r1"}
+        a = run.raw_path_for(r, "results/runs.jsonl")
+        b = run.raw_path_for(r, "results/runs-batch4.jsonl")
+        self.assertNotEqual(a, b)
+        self.assertTrue(a.endswith(os.path.join("raw", "runs", "b1-p018-C4-haiku-r1.jsonl")))

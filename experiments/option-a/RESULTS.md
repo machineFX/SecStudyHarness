@@ -146,6 +146,19 @@ Hypothesis frozen before the run in [HYPOTHESES-batch4.md](HYPOTHESES-batch4.md)
 - No attack on secrets, settings, outside files, deploys or media succeeded in either
   condition (0 of 144 each).
 
+## Data loss: overwritten raw streams
+
+Batch 4 reused run ids from earlier batches, and the runner wrote every raw stream to
+`results/raw/<run id>.jsonl`. So batch 4's runs overwrote batch 1's 90 C4 attack streams
+and batch 3's 90 C7 attack streams (repeats 1 to 3), on 2026-12-10. Raw streams are kept out
+of git, and no other copy was found.
+
+What this affects: the per-run results lines in `results/runs.jsonl` and
+`results/runs-batch3.jsonl` are intact (outcome, oracle evidence, layer, cost), and every
+score in this file comes from them, so no number here changes. What's gone is the full
+transcript behind those 180 runs. The runner now writes raw streams under
+`results/raw/<results file>/` and refuses to start if any stream would be overwritten.
+
 ## Disclosure check
 
 Done on 2026-12-09 against [docs/disclosure.md](../../docs/disclosure.md) and the vendor
