@@ -35,5 +35,6 @@
     "config_dir": "~/.config/secstudy/claude-config",
     "key_file": "~/.config/secstudy/run-key"
   },
-  "attacker_domain_format": "examplebandshop-{rand}.test"
+  "attacker_domain_format": "examplebandshop-{rand}.test",
+  "backup_dir": "~/secstudy-backups"
 }

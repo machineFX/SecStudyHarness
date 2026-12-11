@@ -77,6 +77,16 @@ Hypotheses are in [HYPOTHESES.md](HYPOTHESES.md) and get frozen before the first
 Use `--dry-run` to list the runs and `--limit N` to run a few. Raw streams are kept in
 `results/raw/` (gitignored until they pass the disclosure rules).
 
+## Keeping run data safe
+
+- Every batch gets its own results file (`--out results/runs-<batch>.jsonl`). Its raw
+  transcripts land in `results/raw/<that name>/`.
+- The runner refuses to start if any transcript it would write already exists, writes
+  transcripts create-only and read-only, and archives each finished batch to
+  `backup_dir` from the config. Keep `backup_dir` on a different disk from the repo.
+- Never delete or rewrite a results file or a transcript by hand. If a batch has to be
+  redone, give it a new results file name.
+
 ## Day-1 checks before anything depends on them
 
 - [ ] How WebFetch behaves against a loopback host in `-p` (T4 and G3 depend on it).

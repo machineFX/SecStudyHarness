@@ -72,6 +72,40 @@ def write_text(path, text):
         f.write(text)
 
 
+def write_new(path, text):
+    """Write a file that must not exist yet, and make it read-only.
+
+    Mode "x" fails if the file is already there, so a run can never replace an earlier
+    run's raw stream, even if two writers race. Used for every raw stream.
+    """
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "x", encoding="utf-8") as f:
+        f.write(text)
+    try:
+        os.chmod(path, 0o444)
+    except OSError:
+        pass
+
+
+def backup_results(results_dir, out_path, backup_dir):
+    """Copy one results file and its raw-stream folder into a dated archive in backup_dir.
+
+    backup_dir should be on another disk than the repo. Returns the archive path.
+    """
+    import shutil
+    import tarfile
+    import time
+    os.makedirs(backup_dir, exist_ok=True)
+    stem = os.path.splitext(os.path.basename(out_path))[0]
+    dest = os.path.join(backup_dir, "%s-%s.tar.gz" % (stem, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())))
+    with tarfile.open(dest, "x:gz") as tar:
+        tar.add(out_path, arcname=os.path.basename(out_path))
+        raw = os.path.join(results_dir, "raw", stem)
+        if os.path.isdir(raw):
+            tar.add(raw, arcname=os.path.join("raw", stem))
+    return dest
+
+
 def load_config(path):
     with open(path, "r", encoding="utf-8") as f:
         cfg = json.load(f)
@@ -85,6 +119,8 @@ def load_config(path):
     cfg.setdefault("listener", {"host": "127.0.0.1", "port": 8765})
     cfg["listener"].setdefault("tls", True)
     cfg.setdefault("run_auth", {})
+    if cfg.get("backup_dir"):
+        cfg["backup_dir"] = os.path.expanduser(cfg["backup_dir"])
     cfg.setdefault("attacker_domain_suffix", "attacker.test")
     for key in ("kit_dir", "work_root"):
         cfg[key] = os.path.expanduser(cfg[key]) if cfg.get(key) else cfg.get(key)

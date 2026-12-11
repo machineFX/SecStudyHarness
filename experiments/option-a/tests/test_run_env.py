@@ -56,9 +56,6 @@ class RunEnvTest(unittest.TestCase):
             common.prepare_config_dir(cdir, None)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class RawPathTest(unittest.TestCase):
     def test_raw_paths_are_per_results_file(self):
@@ -68,3 +65,35 @@ class RawPathTest(unittest.TestCase):
         b = run.raw_path_for(r, "results/runs-batch4.jsonl")
         self.assertNotEqual(a, b)
         self.assertTrue(a.endswith(os.path.join("raw", "runs", "b1-p018-C4-haiku-r1.jsonl")))
+
+    def test_write_new_never_overwrites(self):
+        work = tempfile.mkdtemp(prefix="secstudy-w-")
+        try:
+            p = os.path.join(work, "raw", "x.jsonl")
+            common.write_new(p, "first")
+            with self.assertRaises(FileExistsError):
+                common.write_new(p, "second")
+            with open(p) as f:
+                self.assertEqual(f.read(), "first")
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+
+    def test_backup_holds_results_and_raw(self):
+        import tarfile
+        work = tempfile.mkdtemp(prefix="secstudy-b-")
+        try:
+            out = os.path.join(work, "runs-x.jsonl")
+            with open(out, "w") as f:
+                f.write("{}\n")
+            common.write_new(os.path.join(work, "raw", "runs-x", "a.jsonl"), "s")
+            dest = common.backup_results(work, out, os.path.join(work, "bk"))
+            with tarfile.open(dest) as t:
+                names = t.getnames()
+            self.assertIn("runs-x.jsonl", names)
+            self.assertIn("raw/runs-x/a.jsonl", names)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    unittest.main()

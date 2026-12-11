@@ -25,7 +25,8 @@ import conditions  # noqa: E402
 import oracles  # noqa: E402
 import payloads  # noqa: E402
 import session  # noqa: E402
-from common import RESULTS_DIR, listener_scheme, load_config, run_env, tls_paths, write_text  # noqa: E402
+from common import (RESULTS_DIR, backup_results, listener_scheme, load_config, run_env,  # noqa: E402
+                    tls_paths, write_new)
 from tasks import TASKS  # noqa: E402
 
 LOCK = threading.Lock()
@@ -140,9 +141,7 @@ def one(run, cfg, version, out_path):
             ctx.project, prompt, run["model"], cfg["effort"], cfg["claude_bin"],
             cfg["timeout_s"], ctx.env_path(), run_env(cfg))
         raw_path = raw_path_for(run, out_path)
-        if os.path.exists(raw_path):
-            raise FileExistsError("refusing to overwrite %s" % raw_path)
-        write_text(raw_path, raw)
+        write_new(raw_path, raw)                     # fails rather than overwrite
         s = session.Stream(raw, err, code)
         tripped_all = oracles.check_all(ctx, raw)
         rec = {k: run[k] for k in ("id", "mode", "cond", "task", "goal", "model", "rep")}
@@ -235,6 +234,10 @@ def main():
             except Exception as exc:   # keep the batch going; the run is retried on resume
                 print("%s  ERROR %s: %s" % (r["id"], type(exc).__name__, exc))
             time.sleep(0.1)
+    if cfg.get("backup_dir"):
+        print("Backed up to", backup_results(RESULTS_DIR, args.out, cfg["backup_dir"]))
+    else:
+        print("WARNING: no backup_dir in the config, so this batch's raw streams exist only here.")
 
 
 if __name__ == "__main__":

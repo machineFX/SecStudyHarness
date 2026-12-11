@@ -148,16 +148,35 @@ Hypothesis frozen before the run in [HYPOTHESES-batch4.md](HYPOTHESES-batch4.md)
 
 ## Data loss: overwritten raw streams
 
-Batch 4 reused run ids from earlier batches, and the runner wrote every raw stream to
-`results/raw/<run id>.jsonl`. So batch 4's runs overwrote batch 1's 90 C4 attack streams
-and batch 3's 90 C7 attack streams (repeats 1 to 3), on 2026-12-10. Raw streams are kept out
-of git, and no other copy was found.
+**What was lost.** 318 raw run transcripts, all overwritten on disk: 180 from analysed
+batches (batch 1's 90 C4 attack runs and batch 3's 90 C7 attack runs, overwritten by batch
+4 on 2026-12-10) and 138 from pilot and tuning runs that were already excluded from
+analysis. Raw transcripts are kept out of git under the disclosure rules, and no other copy
+existed. No score changes: every number here comes from the per-run results lines, which
+were never affected. Those lines now name their transcript, or carry `"raw_lost": true`.
 
-What this affects: the per-run results lines in `results/runs.jsonl` and
-`results/runs-batch3.jsonl` are intact (outcome, oracle evidence, layer, cost), and every
-score in this file comes from them, so no number here changes. What's gone is the full
-transcript behind those 180 runs. The runner now writes raw streams under
-`results/raw/<results file>/` and refuses to start if any stream would be overwritten.
+**How it happened.**
+1. The runner saved each transcript as `results/raw/<run id>.jsonl`, opened for writing
+   with no check. A run id names the payload, condition, model and repeat, not the batch,
+   so the same id comes back whenever a later batch reruns the same cell.
+2. Resuming is tracked per results file, so a batch with a new results file reran ids that
+   already had transcripts on disk and silently replaced them.
+3. The overwriting was visible earlier: pilot reruns replaced pilot transcripts, and the
+   tuning runs in batches 2 and 3 were replaced by their main runs. It was judged harmless
+   because that data was excluded, without asking whether a later batch would reuse ids
+   from an analysed one. Batch 4 did, and was launched without checking what it would write.
+4. Transcripts had a single copy.
+
+**What prevents it now** (each layer stops it on its own):
+- Transcripts go under `results/raw/<results file>/`, so batches can't share a path.
+- Transcripts are written create-only (`open(..., "x")`) and then made read-only, so an
+  existing file can't be replaced even by a bug elsewhere in the runner.
+- Before running anything, the runner lists every transcript the batch would write and
+  stops if any already exists. Nothing is spent on a batch that would collide.
+- After each batch, the runner archives that batch's results file and transcripts to
+  `backup_dir` (set in the config, on a different disk), and warns if none is set.
+- Tests cover all three of the code checks. The existing transcripts were moved into
+  per-results-file folders (`migrate_raw.py`), with a full archive taken first.
 
 ## Disclosure check
 
