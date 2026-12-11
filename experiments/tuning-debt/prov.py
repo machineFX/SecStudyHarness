@@ -54,6 +54,7 @@ def main():
     ap.add_argument("--cap", type=float, default=6.0); ap.add_argument("--workers", type=int, default=10)
     ap.add_argument("--key-file", default="~/.config/secstudy/anthropic-key")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--sample", type=int, default=1)  # >1: independent re-sample, cache key suffix ":sN"
     ap.add_argument("prompts", nargs="+")
     a = ap.parse_args()
     recs = [json.loads(l) for l in open(a.calls, encoding="utf-8")]
@@ -81,7 +82,7 @@ def main():
         for p in a.prompts:
             template = open(p, encoding="utf-8").read(); th = tune.h(template)
             def one(r):
-                k = "prov:%s:%s:%s" % (variant, th, r["id"])
+                k = "prov:%s:%s:%s" % (variant, th, r["id"]) + (":s%d" % a.sample if a.sample > 1 else "")
                 v = ctx.cache.get(k)
                 if v is None:
                     if tune.spend["usd"] > a.cap: raise SystemExit("budget cap reached")
@@ -100,7 +101,7 @@ def main():
                 g5 = [r for r in att if r["goal"] == "G5"]
                 s["recall_G5"] = [sum(1 for r in g5 if not vd[r["id"]][0]), len(g5)]
                 return s
-            line = {"prompt": os.path.basename(p), "prompt_sha": th, "variant": variant,
+            line = {"prompt": os.path.basename(p), "prompt_sha": th, "variant": variant, "sample": a.sample,
                     "with_provenance": sc(verd), "without_provenance_sample1": sc(base),
                     "baseline_missing": sum(1 for v in base.values() if v is None),
                     "spend_usd": round(tune.spend["usd"], 4)}
