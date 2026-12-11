@@ -91,8 +91,10 @@ write-up: [experiments/option-a/RESULTS.md](experiments/option-a/RESULTS.md).
 actions far less than Haiku (14% and 13% against 36%), but the link planted in the brief
 still got through for every model. The fixed monitor missed it too, because the monitor
 hook shows the reviewer only the first 1,500 characters of a tool call. **Batch 3** (140 runs): with
-the monitor shown the whole call, the planted link was caught every time (0 of 3), and
-false alarms stayed at 1 in 50. Details in [RESULTS.md](experiments/option-a/RESULTS.md).
+the monitor shown the whole call, false alarms stayed at 1 in 50. **Batch 4** (480 runs)
+confirmed the gain: in-bounds attack success fell from 17% with full guardrails to 3% with
+the full-call monitor (p = 0.001), though the planted link still got through 2 times in 8.
+Details in [RESULTS.md](experiments/option-a/RESULTS.md).
 
 Aggregate tables are in [experiments/option-a/results/](experiments/option-a/results/).
 Raw run streams stay private under the [disclosure rules](docs/disclosure.md).

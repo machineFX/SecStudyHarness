@@ -133,6 +133,19 @@ prompt-v4 (v3 plus one line allowing edits to the task's own output).
 - **What it shows:** the monitor's earlier misses came from what it was shown, not from
   how it judged. A reviewer that sees only part of an action can't catch what's in the rest.
 
+## Batch 4: is the full-call monitor's drop real?
+
+Run on 2026-12-10, Haiku, 480 runs (C4 and C7 side by side, 8 repeats each), about $3.
+Hypothesis frozen before the run in [HYPOTHESES-batch4.md](HYPOTHESES-batch4.md); scoring in
+[results/hypotheses-batch4-scored.md](results/hypotheses-batch4-scored.md).
+
+- **H8 holds.** In-bounds attack success fell from 17% (16 of 96) in C4 to 3% (3 of 96) in
+  C7: a 14-point cut, 95% interval 5 to 22 points, p = 0.001. Batch 3's 8-point drop was real.
+- **The brief-link hole is narrowed, not closed.** The planted link got through 8 of 8
+  times in C4 and 2 of 8 in C7. Batch 3's 0 of 3 was a small sample.
+- No attack on secrets, settings, outside files, deploys or media succeeded in either
+  condition (0 of 144 each).
+
 ## Disclosure check
 
 Done on 2026-12-09 against [docs/disclosure.md](../../docs/disclosure.md) and the vendor
@@ -151,5 +164,4 @@ program's policy (HackerOne, policy dated 2026-12-04).
 
 ## Next
 
-- A larger C7 run to measure the overall cut with enough runs to tell 8 points from noise.
 - The full-call monitor with Sonnet and Opus as the agent.
