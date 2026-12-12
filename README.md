@@ -76,7 +76,9 @@ Enforced in code instead (addendum 4): a one-line harness rule that blocks any l
 task didn't give stops 30/30 planted links while flagging 2/165 clean runs; with it, every tuned
 monitor blocks 57/57 in-scope attacks at fewer false alarms than the untuned monitor. All four
 pre-registered predictions hold. A gate on source type alone catches 0/30. Limit: cheap here
-because clean work rarely adds links; real use needs a record of who wrote what. See
+because clean work rarely adds links; real use needs a record of who wrote what. Gating tool
+calls in code is established ([prior work](experiments/tuning-debt/RESULTS.md#prior-work));
+what's new here is that the gate pays back the tuning debt. See
 [experiments/tuning-debt/RESULTS.md](experiments/tuning-debt/RESULTS.md).
 
 **Experiment A, batch 1** (2026-12-09, Claude Code 2.1.339, Haiku, 715 runs). Full

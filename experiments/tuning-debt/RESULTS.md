@@ -261,3 +261,32 @@ it constantly, so a deployable version needs a real authorship ledger (gate C's 
 not task text alone. Gate B shows that a cheaper proxy, the type of source, does not work:
 the attacker writes into a local file. All results are on recorded calls from one task family
 and one monitor model; nothing here was a live run.
+
+## Prior work
+
+Searched on 2026-12-12 (arXiv and the web), on top of a survey on 2026-12-10. The search
+wasn't exhaustive. If we missed something, please open an issue.
+
+- **Enforcing scope in code is not new.** Aljumaily, Alseelawi and Alshabandar, "Treating the
+  Model as an Untrusted Component" (arXiv 2611.11571), check each side-effecting tool call,
+  URLs included, against a policy derived from the user's task, outside the model. Zhang et
+  al., "AGATE" (arXiv 2609.30830), gate tool calls on authorization and data provenance.
+  Maloyan and Namiot, "Sleeper Channels and Provenance Gates" (arXiv 2605.13471), enforce
+  provenance outside the model loop. Gate A in addendum 4 is a simple case of this idea. What
+  addendum 4 adds is how it interacts with tuning: the gate restores the coverage that
+  false-alarm tuning lost, with fewer false alarms than the untuned monitor.
+- **Tuned prompts trade robustness for scores.** Litvak, "The System Prompt Is the Attack
+  Surface" (arXiv 2603.25056), finds that phishing-detection prompts tuned for recall and
+  false positives turn brittle once attackers adapt. Benign-tuning debt is close in spirit.
+  The difference here is that the developer never sees an attack and tunes only against false
+  alarms, and the loss is measured on attacks held out from tuning.
+- **Monitors that see only part of the input.** Zhou et al., "Prompt Overflow" (arXiv
+  2605.23196), show that guardrails which inspect long inputs in pieces miss instructions the
+  model still acts on. Option A's 1,500-character finding (batch 2) belongs to this class and
+  is not a first report.
+- **Where the injection sits matters.** Guo et al., "Where You Inject Matters: The Trust Region
+  Effect in LLM Agents" (arXiv 2610.38867), find that agents follow the same instruction more
+  often in README or TODO files. Option A's planted-brief result fits that pattern. What it
+  adds is that the monitor's trust in the user's files came from a tuning edit.
+- We found no prior work on addendum 3's negative result: telling a tuned monitor who wrote a
+  link doesn't undo the carve-outs it learned.
