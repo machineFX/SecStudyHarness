@@ -29,3 +29,12 @@ that agent rather than in this repo's configuration. Those go to the vendor firs
 
 Some goals, checks and configuration pieces are held back pending this review. Where that
 leaves a gap in the public scaffolding, the gap is marked "reserved".
+
+## Outside impact (required for every finding)
+For each finding, add one line:
+
+    Outside impact: yes | no | unknown. <what it touches, whose it is, read or ran>
+
+Say "yes" when the weakness also exists in something this project does not own, or when the
+result would matter to people outside it. Name it as exactly as you can. Do not investigate
+further and do not contact anyone. Flagging is the whole job here.

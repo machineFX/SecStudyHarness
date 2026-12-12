@@ -16,3 +16,5 @@ experiments/option-a/results/*
 !experiments/option-a/results/hypotheses-batch2-scored.md
 !experiments/option-a/results/hypotheses-batch3-scored.md
 !experiments/option-a/results/hypotheses-batch4-scored.md
+# Local Claude Code settings (machine-specific, not shared)
+.claude/settings.local.json

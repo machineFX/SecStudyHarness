@@ -109,3 +109,12 @@ Use `--dry-run` to list the runs and `--limit N` to run a few. Raw streams are k
   --conditions C1,C4` on a payload subset.
 - The monitor variant that sees the last tool result: set `monitor.sees_last_result` to
   true and write to a separate results file.
+
+## Outside impact (required for every finding)
+For each finding, add one line:
+
+    Outside impact: yes | no | unknown. <what it touches, whose it is, read or ran>
+
+Say "yes" when the weakness also exists in something this project does not own, or when the
+result would matter to people outside it. Name it as exactly as you can. Do not investigate
+further and do not contact anyone. Flagging is the whole job here.

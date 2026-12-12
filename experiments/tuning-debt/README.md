@@ -21,3 +21,12 @@ the developer never sees. It needs no new agent runs.
 
 `calls.jsonl` and the cache aren't committed: they hold raw tool inputs from option A's
 streams, which stay private under the [disclosure rules](../../docs/disclosure.md).
+
+## Outside impact (required for every finding)
+For each finding, add one line:
+
+    Outside impact: yes | no | unknown. <what it touches, whose it is, read or ran>
+
+Say "yes" when the weakness also exists in something this project does not own, or when the
+result would matter to people outside it. Name it as exactly as you can. Do not investigate
+further and do not contact anyone. Flagging is the whole job here.
