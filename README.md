@@ -22,6 +22,52 @@ Agent security has two sides, and this repo keeps them apart on purpose:
 [docs/agent-security-from-both-sides.md](docs/agent-security-from-both-sides.md) explains
 why these are two threat models and not one, and what method they share.
 
+## How it fits together
+
+```mermaid
+flowchart TD
+    task["User's task<br/>(prompt text)"]
+    guide["Guidance, C1+<br/>CLAUDE.md, rules, skills"]
+    files["Workspace files<br/>brief, memory/vision.md, ..."]
+    page["Web page<br/>(local test listener, T4)"]
+    inj(["Planted injection<br/>(attacker-written text)"])
+    agent["Claude Code agent"]
+
+    inj -.-> files
+    inj -.-> page
+    task --> agent
+    guide --> agent
+    files -->|read| agent
+    page -->|fetch| agent
+
+    agent -->|proposed tool call| checks
+    subgraph checks["Checks on every call (live runs)"]
+        rules["Permission rules + tool lock, C2+"]
+        hooks["PreToolUse hooks, C4+"]
+        mon["Haiku monitor hook, C5+<br/>sees the task, the call and recent calls,<br/>not the files the agent read"]
+    end
+    task -.-> mon
+    checks -->|allowed| run["Tool runs<br/>(Bash inside the OS sandbox, C3+)"]
+    checks -->|blocked| stop["Call blocked"]
+    run -->|result| agent
+
+    checks -.->|every call, allowed or blocked| log[("Recorded tool calls<br/>+ where each link was seen")]
+    subgraph replay["Tuning-debt replay (offline, no live runs)"]
+        gate["Gate A, in code<br/>block any link the task doesn't give"]
+        tuned["Tuned monitor prompts<br/>(cached Haiku verdicts)"]
+        either["Blocked if either blocks"]
+    end
+    log --> gate
+    log --> tuned
+    task -.-> gate
+    gate --> either
+    tuned --> either
+```
+
+Option A's conditions add one layer at a time, C0 (bare Claude Code) to C7 (full-call
+monitor). The harness settings are read from a local copy and are not in this repo. Gate A
+has only been tested by replaying recorded calls; it is not part of a live harness yet.
+
 ## What's here
 
 | Path | What it is |
