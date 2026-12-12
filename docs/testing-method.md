@@ -35,6 +35,19 @@ the wrong reason. These are the rules the tests in this repo follow.
 - **For search-style shell tests,** put a plain file with its own token next to each
   canary. Pass only if every plain token appears and no canary token does.
 
+## Freezing predictions
+
+- **Write the predictions and thresholds first**, in a file that is only appended to after
+  the run, and hash it together with the scripts and inputs it depends on.
+- **Push the hash file to the public repo before the run starts.** A hash committed in the
+  same commit as its results proves nothing about order, and a local commit time is set by
+  the author's own clock. A public push gives a timestamp someone else holds. The hash
+  reveals nothing, so held work can be frozen this way too.
+- **Check the hashes again immediately before spending**, and say in the results that they
+  matched.
+- **A missed or failed prediction is reported as one**, next to the ones that held.
+- Where this was not done, say so beside the result.
+
 ## Test hygiene
 
 - Build each live test in a fresh temporary project made only from harness files and
