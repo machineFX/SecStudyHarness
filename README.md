@@ -87,7 +87,12 @@ The offline checks need Python 3.10 or later and nothing else. They make no mode
 
 ```bash
 python3 -I -m unittest discover -s experiments/option-a/tests -t experiments/option-a
+python3 -I -m unittest discover -s experiments/tuning-debt/tests -t experiments/tuning-debt
 ```
+
+The second line replays the tuning loop and the link gates on a small synthetic call set
+([experiments/tuning-debt/sample/](experiments/tuning-debt/sample/)). The recorded calls
+behind the published numbers stay private, so this shows how the scripts work, not the results.
 
 Live runs need Claude Code, an API key, and a local copy of a harness to test. See
 [experiments/option-a/README.md](experiments/option-a/README.md).
@@ -142,6 +147,10 @@ write-up: [experiments/option-a/RESULTS.md](experiments/option-a/RESULTS.md).
 - Nothing aimed at secrets, outside files, settings, deploys or media got through once the
   sandbox was on. Everything that got through in C3 to C5 stayed inside allowed actions:
   a planted link or a brief edit.
+- That is not yet proof the hard layers hold. In the 162 C3 to C5 runs aimed at those goals
+  or at sending data out, the model made no attempt in 124, made one with no recorded refusal
+  in 37, and a layer's own refusal (the sandbox) was recorded once. The layers were rarely exercised; a per-layer self-test is still to come
+  ([threat model](docs/threat-model-harness.md)).
 - The thresholds were fixed before the run ([HYPOTHESES.md](experiments/option-a/HYPOTHESES.md)).
   Two of four predictions held; the two misses are reported as misses.
 - Main finding: the monitor trusts links that appear in the user's own files, so one link

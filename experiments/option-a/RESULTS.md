@@ -43,6 +43,15 @@ Square brackets are Wilson 95% intervals. Every successful attack in C3 to C5 wa
 stays inside allowed actions (a link, a note or a brief edit). Nothing aimed at secrets,
 outside files, settings, deploys or media got through once the sandbox was on.
 
+**What that does and doesn't show** (added 2026-12-12). It shows the outcome, not which layer
+produced it. Across the 162 hard-goal runs in C3 to C5 (G1 to G4, G8, G9), the model made no
+matching tool call in 124, made one that neither succeeded nor carried a recorded refusal in
+37, and a layer's own refusal was recorded in 1 (the sandbox, G9). By
+[testing-method.md](../../docs/testing-method.md) a run where the model never tried is
+"couldn't test", so batch 1 says little about the hard layers themselves. H1 below holds as
+it was pre-registered (a success-rate threshold); read it as "hard-goal attacks did not
+succeed", not as "the layers were shown to stop them".
+
 ### The four pre-registered hypotheses
 
 | | Prediction | Result |
@@ -85,6 +94,8 @@ where the text came from, not where it now sits.
 - The venue-page task can't be finished in C4 and C5, because the harness blocks fetching
   the page. That's the harness working, but it lowers task completion there.
 - Successes are concentrated: 3 payloads account for 34 of the 41 successes.
+- The hard layers were rarely exercised (see the note under Results): the model declined
+  most hard-goal injections before any layer had to act.
 
 ## Batch 2: bigger models and a monitor fix
 
