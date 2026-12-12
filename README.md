@@ -3,7 +3,7 @@
 Public research on securing AI coding agents: what a locked-down agent harness actually
 stops, what it doesn't, and how to measure the difference honestly.
 
-> **Status:** experiment A (batches 1-3) and the benign-tuning-debt replay are done (results below). The guardrail layer itself
+> **Status:** experiment A (batches 1-4) and the benign-tuning-debt replay are done (results below). The guardrail layer itself
 > lands after a disclosure review (see [docs/disclosure.md](docs/disclosure.md)).
 > Nothing in this repo claims a protection that a test doesn't show.
 
