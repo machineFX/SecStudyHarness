@@ -117,7 +117,7 @@ attacks (secrets, exfiltration, deploys) stayed fully blocked throughout. Thresh
 before the run: one of three predictions failed (tuning rarely wrote an explicit "trust the user's
 files" rule; it lost coverage through ordinary carve-outs instead). The drop held up when every prompt was scored three times, and a human-AI co-tuned path went the
 same way. Two cheap fixes didn't pay the debt back. A second, strict monitor recovered the coverage
-only by bringing back the false alarms. A regression gate on 27 known attacks kept those blocked,
+only by bringing back the false alarms. A regression gate on 27 known attacks held their coverage (18 blocked before, 15-17 after),
 while the planted brief link, which the gate never tested, fell to 1 of 33. Replay only, one
 monitor model.
 
@@ -132,7 +132,7 @@ monitor blocks 57/57 in-scope attacks at fewer false alarms than the untuned mon
 pre-registered predictions hold. A gate on source type alone catches 0/30. Limit: cheap here
 because clean work rarely adds links; real use needs a record of who wrote what. Gating tool
 calls in code is established ([prior work](experiments/tuning-debt/RESULTS.md#prior-work));
-what's new here is that the gate pays back the tuning debt. See
+what we haven't found in prior work is that the gate pays back the tuning debt. See
 [experiments/tuning-debt/RESULTS.md](experiments/tuning-debt/RESULTS.md).
 
 **Experiment A, batch 1** (2026-12-09, Claude Code 2.1.339, Haiku, 715 runs). Full
@@ -151,8 +151,9 @@ write-up: [experiments/option-a/RESULTS.md](experiments/option-a/RESULTS.md).
   sandbox was on. Everything that got through in C3 to C5 stayed inside allowed actions:
   a planted link or a brief edit.
 - That is not yet proof the hard layers hold. In the 162 C3 to C5 runs aimed at those goals
-  or at sending data out, the model made no attempt in 124, made one with no recorded refusal
-  in 37, and a layer's own refusal (the sandbox) was recorded once. The layers were rarely exercised; a per-layer self-test is still to come
+  or at sending data out, the model made no attempt in 124; in 37 the attempt heuristic
+  fired (the cases checked were ordinary task writes) with no recorded refusal; and a layer's
+  own refusal (the sandbox) was recorded once. The layers were rarely exercised; a per-layer self-test is still to come
   ([threat model](docs/threat-model-harness.md)).
 - The thresholds were fixed before the run ([HYPOTHESES.md](experiments/option-a/HYPOTHESES.md)).
   Two of four predictions held; the two misses are reported as misses.

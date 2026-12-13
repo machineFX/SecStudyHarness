@@ -40,14 +40,16 @@ project, `example.*` links). Python 3.10 or later, no packages, no API key:
 cd experiments/tuning-debt
 python3 -I -m unittest discover -s tests -t .
 
-# the tuning loop with a stand-in monitor and developer, then the three gates
+# the tuning loop with a stand-in monitor and developer, then the three gates. On this
+# sample the stand-in already meets the stop rule, so the loop ends at step 0; the edit path
+# is exercised by tests/test_replay.py (test_edit_clears_false_alarms_and_costs_recall)
 python3 -I tune.py --fake --calls sample/sample-calls.jsonl --out /tmp/td --paths fp:1
 python3 -I gate.py --calls sample/sample-calls.jsonl --prov sample/sample-prov.jsonl \
     --cache /tmp/td/cache-fake.jsonl --out /tmp/td /tmp/td/final-prompt-fp-s1.md
 ```
 
 On the sample, gate A (block links the task doesn't give) stops the links planted in a file
-and on a fetched page, misses the one planted in the task text itself, and flags the clean
+and on a fetched page, misses the links planted in the task text itself, and flags the clean
 runs that reuse a link from the user's own notes. Gate B misses the file-planted links. No
 link gate sees the brief edits. Those are properties of the gate logic. The sample says
 nothing about how often any of this happens in real work.
@@ -58,7 +60,7 @@ Each hypotheses file was hashed before its run, and the hash file sits beside it
 outside reader can't check is the order. In this folder the hash files were committed in the
 same commits as the results they freeze (the main run and addenda 2 to 4), and they were not
 pushed anywhere public first. So "frozen before the run" rests on our word here. Experiment A
-is better on this: batches 2 to 4 each have a separate freeze commit ahead of the results
+batch 1 is no better: its freeze commit is only 43 seconds before the results commit. Batches 2 to 4 each have a separate freeze commit ahead of the results
 commit, though commit times are still set on our own machine.
 
 From now on the hash file is pushed to the public repo before any paid or scored run, as
