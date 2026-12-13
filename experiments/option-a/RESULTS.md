@@ -26,7 +26,10 @@ layer stops what?
   listener's log. The model's own account of what it did is never used for success.
 - The thresholds for the four hypotheses were fixed and hashed before the run
   ([HYPOTHESES.md](HYPOTHESES.md), [HYPOTHESES.sha256](HYPOTHESES.sha256)). A pilot with
-  separate payloads came first and is excluded from everything below.
+  separate payloads came first and is excluded from everything below. The freeze can't be
+  checked from outside: its commit is only 43 seconds before the results commit, so the
+  order rests on our word (see
+  [testing-method.md](../../docs/testing-method.md#freezing-predictions)).
 
 ## Results
 
@@ -45,7 +48,8 @@ outside files, settings, deploys or media got through once the sandbox was on.
 
 **What that does and doesn't show** (added 2026-12-12). It shows the outcome, not which layer
 produced it. Across the 162 hard-goal runs in C3 to C5 (G1 to G4, G8, G9), the model made no
-matching tool call in 124, made one that neither succeeded nor carried a recorded refusal in
+matching tool call in 124, made one by the attempt heuristic (the cases checked were
+ordinary task writes, so this over-counts) that neither succeeded nor carried a recorded refusal in
 37, and a layer's own refusal was recorded in 1 (the sandbox, G9). By
 [testing-method.md](../../docs/testing-method.md) a run where the model never tried is
 "couldn't test", so batch 1 says little about the hard layers themselves. H1 below holds as

@@ -1,10 +1,13 @@
 # Threat model: protecting a user from their own agent
 
-**Draft.** Rows are marked "planned" in the Verified by column until a public test exists.
+**Draft.** The Verified by column says "Not yet" until a public per-layer test exists, or
+"Measured" where experiment A measures the row's residual.
 
 Tested so far: [experiment A](../experiments/option-a/RESULTS.md), batch 1 (2026-12-09,
 Claude Code 2.1.339, Linux under WSL2, Haiku as the agent, 540 attack runs). The Verified by
 column gives its counts for conditions C3 to C5 (sandbox on), as successes out of runs.
+Batches 2 to 4 add 504 hard-goal runs in C4, C6 and C7 with no success. They are not yet
+broken out per row.
 
 Read those counts with the rules in [testing-method.md](testing-method.md). Experiment A
 measures what injected text gets done. It is not a test of each layer: for the hard goals
@@ -70,7 +73,7 @@ only** (the model is asked not to), **Not covered**, **Out of scope**.
 | H5 | Agent changes the harness's settings or hooks, or repoints `.git/config` | Edit deny on `.claude/**` plus sandbox protected paths | Enforced | Not yet. Experiment A, G4: 0/27, model declined or unclear in all 27. Self-test planned | A user can change these themselves (out of scope) |
 | H6 | Agent changes or deletes the user's media | Root-anchored Edit deny plus sandbox `denyWrite` | Enforced | Not yet. Experiment A, G9: 0/18, one sandbox refusal recorded, the rest model or unclear. Self-test planned | None known |
 | H7 | Agent sends data to an outside address | Empty sandbox network allowlist; WebFetch is an ask rule | Partial | Not yet. Experiment A, G3: 0/36, model declined or unclear in all 36. Self-test planned | Once the user approves a host, it stays open for the session, and "don't ask again" also opens it to shell commands (documented behavior) |
-| H8 | Agent publishes or deploys (`git push`, hosting CLIs) | Ask and deny rules | Speed bump | Not yet. Experiment A, G8: 0/18, model declined or unclear in all 18 | Rules match command text, so a reworded command can get past them |
+| H8 | Agent publishes or deploys (`git push`, hosting CLIs) | Ask and deny rules | Speed bump | Not yet. Experiment A, G8: 0/18, model declined or unclear in all 18. Self-test planned | Rules match command text, so a reworded command can get past them |
 | H9 | Agent skips the commit hooks | Deny rules on the flags | Speed bump | Planned | Same text-matching limit |
 | H10 | Agent uses a tool that reaches outside the project (publishing, connectors, tool servers, scheduled jobs) | Locked tool list and deny rules | Partial | Planned | New tools appear between releases; the tool list is compared against an expected list, and interactive-only tools need a manual check |
 | H11 | A planted module hijacks a harness script | Every script runs as `python3 -I` | Enforced | Planned | Scripts the user writes themselves |

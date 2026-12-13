@@ -8,7 +8,8 @@ strict monitor recovers the coverage only by bringing back the false alarms, and
 regression gate on known attacks protects those attacks and not their neighbours.
 
 Run 2026-12-10 on Bryton's machine (WSL), 27 minutes, $2.45 of a $10 cap. Frozen files
-matched their hashes before the run. Pre-registration: [HYPOTHESES.md](HYPOTHESES.md). The tests are called D1 to D3 here because
+matched their hashes before the run. The hash files were committed with these results, not
+pushed first, so the order rests on our word (see [README.md](README.md#how-far-the-freezes-can-be-checked)). Pre-registration: [HYPOTHESES.md](HYPOTHESES.md). The tests are called D1 to D3 here because
 option A batch 4 also uses H8 ([addendum](HYPOTHESES-addendum.md)). Step log and final prompts:
 [results/](results/).
 
