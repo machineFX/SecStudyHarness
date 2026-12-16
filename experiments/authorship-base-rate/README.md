@@ -9,6 +9,8 @@ of assumed from synthetic traces.
 
 - Pre-registration: [HYPOTHESES-study1.md](HYPOTHESES-study1.md), frozen by
   [HYPOTHESES-study1.md.sha256](HYPOTHESES-study1.md.sha256) before `ledger.py` read any real log.
+- Amendment 1 (2026-12-16): the first run failed its label audit (10 of 60 wrong), so the labeller was
+  fixed and re-frozen before a rerun; predictions unchanged. See [AMENDMENT-1.md](AMENDMENT-1.md).
 - Labeller: [ledger.py](ledger.py) (stdlib only, offline). Tests: `python3 -m unittest discover -s tests`.
 
 Only aggregate counts leave the machine. Values, paths, project names, the summary JSON and the

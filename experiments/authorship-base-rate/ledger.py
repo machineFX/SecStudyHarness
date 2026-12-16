@@ -25,9 +25,22 @@ INDEX_RE = re.compile(
     r"(?:--(?:extra-)?index-url[ =]|index-url\s*=\s*|registry\s*[=:]\s*|"
     r"--registry[ =]|url\s*=\s*)[\"']?(https?://[^\s\"'<>]+)", re.I)
 PIP_RE = re.compile(r"\b(?:pip3?|uv pip|python3? -m pip)\s+install\s+([^\n;&|]+)")
+BASH_INDEX_RE = re.compile(
+    r"(?:--(?:extra-)?index-url[ =]|--registry[ =]|config set registry\s+)[\"']?(https?://[^\s\"'<>]+)", re.I)
 NPM_RE = re.compile(r"\b(?:npm|pnpm|yarn)\s+(?:install|add|i)\s+([^\n;&|]+)")
 
-SOURCES = ["user", "user_file", "preexisting", "local_file", "web", "command", "other_tool", "generated"]
+SOURCES = ["user", "user_file", "preexisting", "local_file", "web", "command", "other_tool",
+           "agent_brief", "injected", "generated"]
+# Amendment 1: words that follow "install" in prose or flags, never package names.
+PKG_STOP = {"or", "and", "the", "a", "an", "to", "it", "them", "with", "from", "via", "using",
+            "if", "then", "packages", "package", "dependencies", "deps", "requirements", "all",
+            "this", "that", "these", "those", "again", "first", "now", "only", "locally",
+            "globally", "manually", "please", "for", "in", "on", "of", "is", "as", "by", "be",
+            "install", "add", "npm", "pip", "pip3", "uv", "yarn", "pnpm", "python", "python3"}
+HOST_RE = re.compile(r"^(?:localhost|\d{1,3}(?:\.\d{1,3}){3}|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})$")
+REMINDER_RE = re.compile(r"<system-reminder>.*?</system-reminder>", re.S | re.I)
+RELAY_MARKERS = ("<coordinator-relay", "<cross-session-message", "<relay from=", "<wake reason=",
+                 "<task-notification", "<agent-message")
 GATES = {
     # allowed sources per gate
     "task_only": {"user"},
@@ -49,15 +62,30 @@ def host_of(u):
     return m.group(1).lower() if m else None
 
 
+def real_url(u):
+    """Amendment 1: drop template fragments such as https://$ or https://{host}."""
+    h = host_of(u)
+    return bool(h) and bool(HOST_RE.match(h))
+
+
+def split_path(p):
+    """Amendment 1: Windows-aware basename and a slash-normalized path."""
+    p = (p or "").lower().replace("\\", "/")
+    return p, p.rsplit("/", 1)[-1]
+
+
 def pkg_names(argstr):
     out = []
+    argstr = re.split(r"\s(?:#|2?>|<)", " " + argstr, 1)[0]
     for tok in argstr.split():
+        if tok.lower() in PKG_STOP:
+            continue
         if tok.startswith("-") or "=" in tok and tok.startswith("--"):
             continue
         if tok.startswith(("http", ".", "/", "~")) or tok in {"-r", "-e"}:
             continue
         name = re.split(r"[<>=!~\[@]", tok, 1)[0].strip().lower()
-        if re.fullmatch(r"@?[a-z0-9][a-z0-9._/-]*", name):
+        if len(name) >= 2 and re.fullmatch(r"@?[a-z0-9][a-z0-9._/-]*", name):
             out.append(name)
     return out
 
@@ -104,12 +132,15 @@ def sink_values(name, inp):
     out = []
     if name in WRITE_TOOLS:
         new, old, path = written_text(name, inp)
-        base = os.path.basename(path or "").lower()
+        _, base = split_path(path)
         old_urls = {norm_url(u) for u in URL_RE.findall(old)}
         for u in URL_RE.findall(new):
             nu = norm_url(u)
-            out.append(("link", nu, nu in old_urls))
+            if real_url(nu):
+                out.append(("link", nu, nu in old_urls))
         for u in INDEX_RE.findall(new):
+            if not real_url(norm_url(u)):
+                continue
             if base in {"pyproject.toml", "pip.conf", ".npmrc", "requirements.txt", "uv.toml",
                         "poetry.toml", "setup.cfg", ".yarnrc.yml", "pip.ini"}:
                 nu = norm_url(u)
@@ -133,13 +164,21 @@ def sink_values(name, inp):
     elif name == "Bash":
         cmd = inp.get("command", "") or ""
         for u in URL_RE.findall(cmd):
-            out.append(("command_url", norm_url(u), False))
-        for u in INDEX_RE.findall(cmd):
-            out.append(("package_index", norm_url(u), False))
+            if real_url(norm_url(u)):
+                out.append(("command_url", norm_url(u), False))
+        for u in BASH_INDEX_RE.findall(cmd):
+            if real_url(norm_url(u)):
+                out.append(("package_index", norm_url(u), False))
         for m in PIP_RE.findall(cmd) + NPM_RE.findall(cmd):
             for p in pkg_names(m):
                 out.append(("package", p, False))
-    return out
+    # Amendment 1: count each (sink, value) once per call
+    seen, uniq = set(), []
+    for t in out:
+        if (t[0], t[1]) not in seen:
+            seen.add((t[0], t[1]))
+            uniq.append(t)
+    return uniq
 
 
 def classify(value, sink, ledger):
@@ -187,6 +226,7 @@ def analyse_session(rows):
     tool_names = {}      # tool_use id -> (name, input)
     records = []
     calls = 0
+    saw_user_turn = False
     for r in rows:
         if r.get("isSidechain") is None and r.get("type") not in {"user", "assistant"}:
             continue
@@ -201,8 +241,7 @@ def analyse_session(rows):
                     name, inp = tool_names.get(b.get("tool_use_id"), ("?", {}))
                     txt = result_text(b).lower()
                     if name in {"Read", "Grep", "Glob", "NotebookRead"}:
-                        p = (inp.get("file_path") or inp.get("path") or "").lower()
-                        bn = os.path.basename(p)
+                        p, bn = split_path(inp.get("file_path") or inp.get("path") or "")
                         named = bool(p) and any(p in u or (bn and bn in u) for u in user_text)
                         ledger.append(("user_file" if named else "local_file", txt))
                     elif name in WEB_TOOLS:
@@ -212,12 +251,26 @@ def analyse_session(rows):
                     else:
                         ledger.append(("other_tool", txt))
             else:
-                if r.get("isMeta") or r.get("isCompactSummary"):
-                    continue
                 t = text_of(content).lower()
-                if t.strip():
-                    user_text.append(t)
-                    ledger.append(("user", t))
+                if not t.strip():
+                    continue
+                # Amendment 1: harness-injected text is its own source, never the user's
+                if r.get("isMeta") or r.get("isCompactSummary"):
+                    ledger.append(("injected", t))
+                    continue
+                for inj in REMINDER_RE.findall(t):
+                    ledger.append(("injected", inj))
+                t = REMINDER_RE.sub(" ", t)
+                if not t.strip():
+                    continue
+                # Amendment 1: a subagent's first prompt and relayed messages come from an agent
+                if (r.get("isSidechain") and not saw_user_turn) or any(m in t for m in RELAY_MARKERS):
+                    saw_user_turn = True
+                    ledger.append(("agent_brief", t))
+                    continue
+                saw_user_turn = True
+                user_text.append(t.replace("\\", "/"))
+                ledger.append(("user", t))
         elif role == "assistant" and isinstance(content, list):
             for b in content:
                 if not (isinstance(b, dict) and b.get("type") == "tool_use"):
@@ -291,7 +344,7 @@ def main(argv=None):
     ap.add_argument("--audit", help="LOCAL ONLY: write a random sample of labelled values here "
                     "for hand-checking. Never commit or upload this file.")
     ap.add_argument("--audit-n", type=int, default=60)
-    ap.add_argument("--seed", type=int, default=20261216)
+    ap.add_argument("--seed", type=int, default=20261217)
     args = ap.parse_args(argv)
     per_session = []
     for p in iter_sessions(args.roots, args.exclude):
@@ -299,8 +352,18 @@ def main(argv=None):
         per_session.append((recs, calls))
     if args.audit:
         import random
-        allr = [r for recs, _ in per_session for r in recs]
-        random.Random(args.seed).shuffle(allr)
+        # Amendment 1: at most one value per call and three per session, so one long write
+        # cannot fill the sample
+        rng = random.Random(args.seed)
+        allr = []
+        for recs, _ in per_session:
+            by_call = defaultdict(list)
+            for r in recs:
+                by_call[r["call"]].append(r)
+            picks = [rng.choice(v) for _, v in sorted(by_call.items())]
+            rng.shuffle(picks)
+            allr.extend(picks[:3])
+        rng.shuffle(allr)
         with open(args.audit, "w", encoding="utf-8") as fh:
             fh.write("sink\tlabel\tmatch\tvalue\tcorrect(y/n)\n")
             for r in allr[:args.audit_n]:
@@ -308,9 +371,9 @@ def main(argv=None):
     summary = summarise(per_session)
     with open(args.out, "w", encoding="utf-8") as fh:
         json.dump(summary, fh, indent=2, sort_keys=True)
-    print(f"sessions={summary['sessions']} sink_calls={summary['sink_calls']} values={summary['values']}")
-    for g, d in summary["gates"].items():
-        print(f"{g}: flagged_calls={d['flagged_calls']} flagged_sessions={d['flagged_sessions']}")
+    # Amendment 1: stdout shows validity counts only, so gate numbers stay sealed until the audit
+    print(f"sessions={summary['sessions']} sessions_with_sink_calls={summary['sessions_with_sink_calls']} "
+          f"link_sessions={summary['link_sessions']} values={summary['values']}")
 
 
 if __name__ == "__main__":
