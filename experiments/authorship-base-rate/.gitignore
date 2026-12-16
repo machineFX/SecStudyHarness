@@ -1,0 +1,4 @@
+results/
+*.tsv
+summary*.json
+__pycache__/
