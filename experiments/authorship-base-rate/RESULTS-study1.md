@@ -97,3 +97,14 @@ Outside impact: yes, but low. It's a measurement, not a vulnerability. It is rel
 to anyone designing provenance or authorship gates for coding agents. Published provenance
 defenses report false-alarm rates on synthetic traces (e.g. arXiv 2603.22868). No target
 names or unfixed details are included.
+
+## Prior art (checked 2026-12-16, abstracts and summaries only)
+
+No earlier measurement was found of where the values a coding agent writes come from in real,
+unscripted work, or of what user-anchored gates would flag on it. Nearest work: real
+step-labelled agent datasets in which a simple provenance rule stops URL-bearing coding-agent
+attacks (Preprints.org 202611.0859); argument-level provenance for tool calls (arXiv 2605.11039);
+false alarms of injection detectors on benign tool outputs (arXiv 2610.03448); information-flow
+tracking on a 400-scenario benchmark (arXiv 2604.23374); and provenance defenses evaluated on
+synthetic traces (arXiv 2603.22868). This is not a claim of a first report: the check read
+abstracts and secondary summaries, not full texts.
